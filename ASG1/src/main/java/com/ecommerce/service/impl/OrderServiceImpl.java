@@ -1,17 +1,18 @@
 package com.ecommerce.service.impl;
 
+import com.ecommerce.factory.SaleFactory;
 import com.ecommerce.service.OrderService;
-import com.ecommerce.service.PaymentService;
-import com.ecommerce.service.SaleService;
+import com.ecommerce.service.PaymentProcessor;
+import com.ecommerce.service.SaleProcessor;
 import com.ecommerce.service.StockService;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class OrderServiceImpl implements OrderService {
-    private SaleService saleService;
-    private PaymentService paymentService;
+    private PaymentProcessor paymentService;
     private StockService stockService;
+    private SaleFactory saleFactory;
 
     private List<Object[]> orders = new ArrayList<>();
     private List<Object[]> products = new ArrayList<>();

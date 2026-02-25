@@ -1,15 +1,19 @@
 package com.ecommerce;
 
+import com.ecommerce.factory.PaymentFactory;
+import com.ecommerce.factory.SaleFactory;
+import com.ecommerce.service.NotificationService;
 import com.ecommerce.service.Order1Service;
 import com.ecommerce.service.OrderService;
 
 import java.util.Arrays;
 
 public class Main {
-    private OrderService orderService;
-
     public static void main(String[] args) {
-        Order1Service service = new Order1Service();
+        PaymentFactory paymentFactory = new PaymentFactory();
+        SaleFactory saleFactory = new SaleFactory();
+        NotificationService notificationService = new NotificationService();
+        Order1Service service = new Order1Service(saleFactory,paymentFactory,notificationService);
         String orderId = service.createOrder(
                 "CUST-001",
                 "john@example.com",

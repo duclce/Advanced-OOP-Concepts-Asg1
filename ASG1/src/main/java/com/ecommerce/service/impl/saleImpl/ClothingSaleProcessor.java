@@ -1,8 +1,8 @@
 package com.ecommerce.service.impl.saleImpl;
 
-import com.ecommerce.service.SaleService;
+import com.ecommerce.service.SaleProcessor;
 
-public class ClothingSaleImpl implements SaleService {
+public class ClothingSaleProcessor implements SaleProcessor {
     @Override
     public double calculateAfterSaleDiscount(double price) {
         return price * 0.9;

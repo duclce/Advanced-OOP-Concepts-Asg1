@@ -1,28 +1,38 @@
 package com.ecommerce.service;
 
+import com.ecommerce.entity.Order;
+import com.ecommerce.entity.Product;
+import com.ecommerce.factory.PaymentFactory;
+import com.ecommerce.factory.SaleFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class Order1Service {
-    private List<Object[]> orders = new ArrayList<>();
-    private List<Object[]> products = new ArrayList<>();
+    private final SaleFactory saleFactory;
+    private final PaymentFactory paymentFactory;
+    private final NotificationService notificationService;
+    private final StockService stockService = new StockService();
 
-    public Order1Service() {
-        // Initialize sample products: [id, name, price, stock, category]
-        products.add(new Object[]{"P001", "Laptop", 999.99, 50, "ELECTRONICS"});
-        products.add(new Object[]{"P002", "T-Shirt", 29.99, 200, "CLOTHING"});
-        products.add(new Object[]{"P003", "Coffee Beans", 15.99, 100, "FOOD"});
-        products.add(new Object[]{"P004", "Headphones", 149.99, 75, "ELECTRONICS"});
+    private List<Order> orders = new ArrayList<>();
+    List<Object[]> products = new ArrayList<>();
+
+    public Order1Service(SaleFactory saleFactory, PaymentFactory paymentFactory, NotificationService notificationService) {
+        this.saleFactory = saleFactory;
+        this.paymentFactory = paymentFactory;
+        this.notificationService = notificationService;
+        products = stockService.initializeProductsWithStock();
+
     }
 
     public String createOrder(String customerId, String customerEmail, List<String> productIds,
                               String paymentMethod, String shippingAddress) {
         // Validate products and calculate total
         double total = 0;
-        List<Object[]> orderItems = new ArrayList<>();
+        List<Product> orderItems = new ArrayList<>();
 
         for (String productId : productIds) {
-            Object[] product = findProduct(productId);
+            Object[] product = findProduct(products,productId);
             if (product == null) {
                 System.out.println("ERROR: Product not found: " + productId);
                 return null;
@@ -36,49 +46,27 @@ public class Order1Service {
             double price = (Double) product[2];
             String category = (String) product[4];
 
-            // Apply category-specific discounts
-            if (category.equals("ELECTRONICS") && price > 500) {
-                price = price * 0.95; // 5% off expensive electronics
-            } else if (category.equals("CLOTHING")) {
-                price = price * 0.90; // 10% off all clothing
-            } else if (category.equals("FOOD")) {
-                // No discount for food
-            }
+            SaleProcessor saleProcessor = saleFactory.getSaleProcessor(category);
+            price = saleProcessor.calculateAfterSaleDiscount(price);
 
             total += price;
-            orderItems.add(new Object[]{productId, product[1], price});
+            orderItems.add(new Product());
 
             // Update stock
             product[3] = stock - 1;
         }
 
-        // Apply payment method fee
-        if (paymentMethod.equals("CREDIT_CARD")) {
-            total = total * 1.03; // 3% credit card fee
-        } else if (paymentMethod.equals("PAYPAL")) {
-            total = total * 1.025; // 2.5% PayPal fee
-        } else if (paymentMethod.equals("BANK_TRANSFER")) {
-            // No fee for bank transfer
-        }
+        PaymentProcessor paymentProcessor = paymentFactory.getPaymentProcessor(paymentMethod);
+        total = paymentProcessor.calculateTotalWithFee(total);
 
         // Process payment
-        boolean paymentSuccess = false;
-        if (paymentMethod.equals("CREDIT_CARD")) {
-            System.out.println("Processing credit card payment...");
-            paymentSuccess = Math.random() > 0.1; // 90% success rate simulation
-        } else if (paymentMethod.equals("PAYPAL")) {
-            System.out.println("Redirecting to PayPal...");
-            paymentSuccess = Math.random() > 0.05; // 95% success rate
-        } else if (paymentMethod.equals("BANK_TRANSFER")) {
-            System.out.println("Waiting for bank transfer confirmation...");
-            paymentSuccess = true; // Always succeeds (manual verification later)
-        }
+        boolean paymentSuccess = paymentProcessor.processPayment();
 
         if (!paymentSuccess) {
             System.out.println("ERROR: Payment failed!");
             // Restore stock
             for (String productId : productIds) {
-                Object[] product = findProduct(productId);
+                Object[] product = findProduct(products,productId);
                 product[3] = (Integer) product[3] + 1;
             }
             return null;
@@ -86,12 +74,9 @@ public class Order1Service {
 
         // Create order
         String orderId = "ORD-" + System.currentTimeMillis();
-        orders.add(new Object[]{orderId, customerId, orderItems, total, "CONFIRMED", shippingAddress});
+        orders.add(new Order(orderId, customerId, orderItems, total,"CONFIRMED", paymentMethod, shippingAddress));
 
-        // Send notifications
-        System.out.println("Sending email to " + customerEmail + "...");
-        System.out.println("Subject: Order Confirmed - " + orderId);
-        System.out.println("Body: Your order total is $" + String.format("%.2f", total));
+        notificationService.sendConfirmationMail(customerEmail, orderId, total);
 
         // Log to file (simulated)
         System.out.println("[LOG] Order created: " + orderId + " for customer " + customerId);
@@ -103,15 +88,15 @@ public class Order1Service {
     }
 
     public void cancelOrder(String orderId) {
-        for (Object[] order : orders) {
-            if (order[0].equals(orderId)) {
-                if (order[4].equals("CONFIRMED")) {
-                    order[4] = "CANCELLED";
+        for (Order order : orders) {
+            if (order.getOrderId().equals(orderId)) {
+                if (order.getStatus().equals("CONFIRMED")) {
+                    order.setStatus("CANCELLED");
 
                     // Restore stock
                     List<Object[]> items = (List<Object[]>) order[2];
                     for (Object[] item : items) {
-                        Object[] product = findProduct((String) item[0]);
+                        Object[] product = findProduct(products,(String) item[0]);
                         product[3] = (Integer) product[3] + 1;
                     }
 
@@ -141,7 +126,7 @@ public class Order1Service {
         }
     }
 
-    private Object[] findProduct(String productId) {
+    private Object[] findProduct(List<Object[]> products, String productId) {
         for (Object[] product : products) {
             if (product[0].equals(productId)) {
                 return product;
