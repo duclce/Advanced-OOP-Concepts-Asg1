@@ -1,13 +1,15 @@
 package com.ecommerce.entity;
 
+import com.ecommerce.entity.enums.Category;
+
 public class Product {
     private String productId;
     private String productName;
     private double price;
     private int stock;
-    private String category;
+    private Category category;
 
-    public Product(String productName, String productId, double price, int stock, String category) {
+    public Product(String productId, String productName, double price, int stock, Category category) {
         this.productName = productName;
         this.productId = productId;
         this.price = price;
@@ -47,11 +49,11 @@ public class Product {
         this.stock = stock;
     }
 
-    public String getCategory() {
+    public Category getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
+    public void setCategory(Category category) {
         this.category = category;
     }
 }

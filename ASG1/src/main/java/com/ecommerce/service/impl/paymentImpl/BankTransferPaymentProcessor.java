@@ -1,15 +1,18 @@
 package com.ecommerce.service.impl.paymentImpl;
 
+import com.ecommerce.entity.Order;
+import com.ecommerce.entity.enums.PaymentMethod;
 import com.ecommerce.service.PaymentProcessor;
 
 public class BankTransferPaymentProcessor implements PaymentProcessor {
+
     @Override
-    public double calculateTotalWithFee(double price) {
-        return price;
+    public PaymentMethod paymentMethod() {
+        return PaymentMethod.BANK_TRANSFER;
     }
+
     @Override
-    public boolean processPayment() {
-        System.out.println("Waiting for bank transfer confirmation...");
-        return true;
+    public double processOrder(double total) {
+        return total;
     }
 }

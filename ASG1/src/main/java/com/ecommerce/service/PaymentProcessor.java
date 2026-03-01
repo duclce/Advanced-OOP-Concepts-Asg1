@@ -1,6 +1,9 @@
 package com.ecommerce.service;
 
+import com.ecommerce.entity.enums.PaymentMethod;
+
 public interface PaymentProcessor {
-    double calculateTotalWithFee(double price);
-    boolean processPayment();
+    PaymentMethod paymentMethod();
+    double processOrder(double total);
+
 }

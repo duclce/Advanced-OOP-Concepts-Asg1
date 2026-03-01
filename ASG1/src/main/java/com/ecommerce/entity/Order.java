@@ -1,19 +1,25 @@
 package com.ecommerce.entity;
 
+import com.ecommerce.entity.enums.PaymentMethod;
+
 import java.util.List;
 
 public class Order {
     private String orderId;
-    private String customerId;
-    private List<Product> orderItems;
+    private String customerEmail;
+    private List<OrderItem> orderItems;
     private double total;
     private String status;
-    private String paymentMethod;
+    private PaymentMethod paymentMethod;
     private String shippingAddress;
 
-    public Order(String orderId, String customerId, List<Product> orderItems, double total, String status, String paymentMethod, String shippingAddress) {
+    public Order() {
+    }
+
+    public Order(String orderId, String customerEmail, List<OrderItem> orderItems, double total, String status, PaymentMethod paymentMethod, String shippingAddress) {
         this.orderId = orderId;
-        this.customerId = customerId;
+        this.customerEmail = customerEmail;
+        this.status = status;
         this.orderItems = orderItems;
         this.total = total;
         this.paymentMethod = paymentMethod;
@@ -28,19 +34,19 @@ public class Order {
         this.orderId = orderId;
     }
 
-    public String getCustomerId() {
-        return customerId;
+    public String getcustomerEmail() {
+        return customerEmail;
     }
 
-    public void setCustomerId(String customerId) {
-        this.customerId = customerId;
+    public void setcustomerEmail(String customerEmail) {
+        this.customerEmail = customerEmail;
     }
 
-    public List<Product> getOrderItems() {
+    public List<OrderItem> getOrderItems() {
         return orderItems;
     }
 
-    public void setOrderItems(List<Product> orderItems) {
+    public void setOrderItems(List<OrderItem> orderItems) {
         this.orderItems = orderItems;
     }
 
@@ -52,11 +58,11 @@ public class Order {
         this.total = total;
     }
 
-    public String getPaymentMethod() {
+    public PaymentMethod getPaymentMethod() {
         return paymentMethod;
     }
 
-    public void setPaymentMethod(String paymentMethod) {
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
     }
 

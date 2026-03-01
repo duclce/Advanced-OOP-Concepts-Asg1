@@ -1,15 +1,17 @@
 package com.ecommerce.service.impl.paymentImpl;
 
+import com.ecommerce.entity.Order;
+import com.ecommerce.entity.enums.PaymentMethod;
 import com.ecommerce.service.PaymentProcessor;
 
 public class CreditCartPaymentProcessor implements PaymentProcessor {
     @Override
-    public double calculateTotalWithFee(double price) {
-        return price * 1.03;
+    public PaymentMethod paymentMethod() {
+        return PaymentMethod.CREDIT_CARD;
     }
+
     @Override
-    public boolean processPayment() {
-        System.out.println("Processing credit card payment...");
-        return true;
+    public double processOrder(double total) {
+        return total * 1.03;
     }
 }

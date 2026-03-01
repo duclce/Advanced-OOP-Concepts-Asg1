@@ -1,5 +1,8 @@
 package com.ecommerce.service;
 
+import com.ecommerce.entity.enums.Category;
+
 public interface SaleProcessor {
-    double calculateAfterSaleDiscount(double price);
+    Category category();
+    double processSale(double price);
 }

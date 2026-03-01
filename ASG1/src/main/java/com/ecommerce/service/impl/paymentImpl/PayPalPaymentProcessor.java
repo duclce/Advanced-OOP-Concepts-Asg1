@@ -1,15 +1,17 @@
 package com.ecommerce.service.impl.paymentImpl;
 
+import com.ecommerce.entity.Order;
+import com.ecommerce.entity.enums.PaymentMethod;
 import com.ecommerce.service.PaymentProcessor;
 
 public class PayPalPaymentProcessor implements PaymentProcessor {
     @Override
-    public double calculateTotalWithFee(double price) {
-        return price * 1.025;
+    public PaymentMethod paymentMethod() {
+        return PaymentMethod.PAYPAL;
     }
+
     @Override
-    public boolean processPayment() {
-        System.out.println("Redirecting to PayPal...");
-        return true;
+    public double processOrder(double total) {
+        return total * 1.025;
     }
 }
